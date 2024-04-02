@@ -209,11 +209,16 @@ def predict_games():
         how="any",
     )
 
-    df["away_pitcher_k_bb_ratio"] = (
-        df["away_pitcher_k_nine"] / df["away_pitcher_bb_nine"]
+    df["away_pitcher_k_bb_ratio"] = np.where(
+        df["away_pitcher_bb_nine"] != 0,
+        df["away_pitcher_k_nine"] / df["away_pitcher_bb_nine"],
+        0,
     )
-    df["home_pitcher_k_bb_ratio"] = (
-        df["home_pitcher_k_nine"] / df["home_pitcher_bb_nine"]
+
+    df["home_pitcher_k_bb_ratio"] = np.where(
+        df["home_pitcher_bb_nine"] != 0,
+        df["home_pitcher_k_nine"] / df["home_pitcher_bb_nine"],
+        0,
     )
 
     for _, row in df.iterrows():
