@@ -29,7 +29,6 @@ MODEL_BUCKET = os.getenv("MODEL_BUCKET")
 PSQL_CONNECTION_STRING = os.getenv("PSQL_CONNECTION_STRING")
 TABLE_NAME = os.getenv("MLB_DB_TABLE_NAME")
 
-
 s3 = boto3.resource(
     service_name="s3",
     aws_access_key_id=MODEL_ACCESS_KEY_ID,
@@ -47,14 +46,17 @@ model, model_metadata = model_pickle[0]
 old_school_model, old_school_metadata = model_pickle[1]
 modern_model, modern_metadata = model_pickle[2]
 
-
 def create_db_connection():
     return psycopg2.connect(PSQL_CONNECTION_STRING)
 
 
 @app.route("/")
 def display_games():
-    predict_games()
+    try:
+        predict_games()
+    except psycopg2.OperationalError as e:
+        print(f"Database connection failed: {e}")
+        return render_template("explanation.html")
 
     conn = create_db_connection()
     cursor = conn.cursor()
@@ -106,6 +108,8 @@ def display_games():
 
         processed_data.append(game)
 
+    conn.close()
+
     return render_template(
         "index.html",
         games=processed_data,
@@ -113,7 +117,6 @@ def display_games():
         games_attempted=games_attempted,
         predictions_to_be_made=future_games,
     )
-
 
 @app.route("/about")
 def display_about():
@@ -209,17 +212,14 @@ def predict_games():
         how="any",
     )
 
-    df["away_pitcher_k_bb_ratio"] = np.where(
-        df["away_pitcher_bb_nine"] != 0,
-        df["away_pitcher_k_nine"] / df["away_pitcher_bb_nine"],
-        0,
-    )
+    df["away_pitcher_k_bb_ratio"] = np.where(df["away_pitcher_bb_nine"] != 0,
+                                             df["away_pitcher_k_nine"] / df["away_pitcher_bb_nine"],
+                                             0)
 
-    df["home_pitcher_k_bb_ratio"] = np.where(
-        df["home_pitcher_bb_nine"] != 0,
-        df["home_pitcher_k_nine"] / df["home_pitcher_bb_nine"],
-        0,
-    )
+    df["home_pitcher_k_bb_ratio"] = np.where(df["home_pitcher_bb_nine"] != 0,
+                                             df["home_pitcher_k_nine"] / df["home_pitcher_bb_nine"],
+                                             0)
+
 
     for _, row in df.iterrows():
         pitcher_era_comp = row["away_pitcher_era"] - row["home_pitcher_era"]
@@ -272,6 +272,12 @@ def predict_games():
 
         comparison = comparison.reshape(comparison.shape[0], -1)
 
+        inf_rows = df[df.isin([np.inf, -np.inf]).any(axis=1)]
+
+        # Print rows containing infinite values
+        print("Rows with Infinite Values:")
+        print(inf_rows)
+
         prediction = model.predict(comparison)
 
         sql = f"UPDATE {TABLE_NAME} SET predicted_winner = {prediction[0]} WHERE game_id = {int(row['game_id'])};"
@@ -280,6 +286,7 @@ def predict_games():
         cursor.execute(sql)
 
     conn.commit()
+    conn.close()
 
 
 if __name__ == "__main__":
