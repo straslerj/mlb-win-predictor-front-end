@@ -23,7 +23,9 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
+            /* Center-align the boxes horizontally */
         }
+
 
         .box {
             width: 300px;
@@ -124,6 +126,7 @@
             cursor: pointer;
         }
 
+        /* Customize button colors */
         .filter-button[data-color="green"] {
             background-color: green;
             color: white;
@@ -147,6 +150,19 @@
         .link {
             color: black;
         }
+
+        .project-banner {
+    max-width: 1000px;
+    margin: 0 auto 25px auto;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.project-banner strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
     </style>
 </head>
 
@@ -154,6 +170,31 @@
     <h1>MLB Game Predictions</h1>
 
     <h2><a class=link href="/about"><em>Learn about this project &rarr;</em></a></h2>
+
+<div class="alert alert-warning project-banner" role="alert">
+    <strong>Disclaimer</strong>
+    <p>This project was designed to:</p>
+
+    <ol>
+        <li>Demonstrate the end-to-end productionization of a machine learning model.</li>
+        <li>Compare the predictive power of traditional ("old school") versus modern baseball pitching statistics.</li>
+    </ol>
+
+    <p class="mb-0">
+        The objective was <b>not</b> to maximize predictive accuracy through
+        extensive feature engineering, external datasets, or hyperparameter optimization.
+        Instead, the models intentionally rely only on pitching statistics so the
+        relative predictive value of the two approaches can be evaluated within a
+        consistent modeling framework.
+        <br><br>
+        As the project has continued to run over multiple MLB seasons, the overall
+        prediction accuracy has gradually converged toward approximately 50%.
+        This suggests that, using pitching statistics alone, there is little predictive
+        signal to consistently outperform chance over the long term. While improving
+        accuracy was never the primary objective, this result is itself an interesting
+        finding.
+    </p>
+</div>
 
     <div class="predictions-info">
         <div class="predictions-group">
@@ -206,27 +247,32 @@
     </div>
 
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const filterButtons = document.querySelectorAll('.filter-button');
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Get all filter buttons
+        const filterButtons = document.querySelectorAll('.filter-button');
 
-            const boxes = document.querySelectorAll('.box');
+        // Get all boxes
+        const boxes = document.querySelectorAll('.box');
 
-            filterButtons.forEach(function (button) {
-                button.addEventListener('click', function () {
-                    const color = this.getAttribute('data-color');
+        // Add click event listeners to each filter button
+        filterButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                // Get the color to filter by
+                const color = this.getAttribute('data-color');
 
-                    boxes.forEach(function (box) {
-                        if (color === 'all' || box.classList.contains(color)) {
-                            box.style.display = 'flex';
-                        } else {
-                            box.style.display = 'none';
-                        }
-                    });
+                // Show/hide boxes based on the selected color
+                boxes.forEach(function (box) {
+                    if (color === 'all' || box.classList.contains(color)) {
+                        box.style.display = 'flex';
+                    } else {
+                        box.style.display = 'none';
+                    }
                 });
             });
         });
-    </script>
+    });
+</script>
 
 
 </body>

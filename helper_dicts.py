@@ -18,7 +18,7 @@ logo_dict = {
     "min": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/min.png&h=200&w=200",
     "nyy": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/nyy.png&h=200&w=200",
     "nym": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/nym.png&h=200&w=200",
-    "oak": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/oak.png&h=200&w=200",
+    "ath": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/ath.png&h=200&w=200",
     "phi": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/phi.png&h=200&w=200",
     "pit": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/pit.png&h=200&w=200",
     "sd": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/sd.png&h=200&w=200",
@@ -29,6 +29,8 @@ logo_dict = {
     "tex": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/tex.png&h=200&w=200",
     "tor": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/tor.png&h=200&w=200",
     "was": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/mlb/500/wsh.png&h=200&w=200",
+    "nl": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/nl.png",
+    "al": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/al.png"
 }
 
 file_name_dict = {
@@ -51,7 +53,7 @@ file_name_dict = {
     142: "min",
     147: "nyy",
     121: "nym",
-    133: "oak",
+    133: "ath",
     143: "phi",
     134: "pit",
     135: "sd",
@@ -62,6 +64,8 @@ file_name_dict = {
     140: "tex",
     141: "tor",
     120: "was",
+    159: "al",
+    160: "nl"
 }
 
 team_name_dict = {
@@ -84,7 +88,7 @@ team_name_dict = {
     142: "Minnesota Twins",
     147: "New York Yankees",
     121: "New York Mets",
-    133: "Oakland Athletics",
+    133: "Athletics",
     143: "Philadelphia Phillies",
     134: "Pittsburgh Pirates",
     135: "San Diego Padres",
@@ -95,4 +99,6 @@ team_name_dict = {
     140: "Texas Rangers",
     141: "Toronto Blue Jays",
     120: "Washington Nationals",
+    159: "American League All-Stars",
+    160: "National League All-Stars"
 }
