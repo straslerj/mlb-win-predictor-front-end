@@ -120,7 +120,7 @@ def pitcher_stats(session, pitcher):
 
 def tomorrows_games():
     """Predictions for tomorrow's games, built live from the MLB schedule (nothing is written to the DB).
-    Lineups are not posted yet, so these use Elo + probable starters only."""
+    Posted lineups are used when both are available; otherwise Elo + probable starters only."""
     day = eastern_today() + timedelta(days=1)
     if _tomorrow_cache["date"] == day and time.time() - _tomorrow_cache["at"] < 900:
         return day, _tomorrow_cache["games"]
@@ -142,8 +142,17 @@ def tomorrows_games():
                 for side, t in (("home", home), ("away", away)):
                     for k, v in pitcher_stats(session, t.get("probablePitcher")).items():
                         row[f"{side}_pitcher_{k}"] = v
+                try:
+                    box = mlb_state.fetch_box(session, g["gamePk"])
+                    home_order, away_order = box["home"]["order"], box["away"]["order"]
+                except Exception:
+                    home_order, away_order = [], []
+                have_lineups = bool(home_order and away_order)
                 prob = model.home_win_prob(
-                    state.game_features(home["team"]["id"], away["team"]["id"], day.year, [], [], row)
+                    state.game_features(
+                        home["team"]["id"], away["team"]["id"], day.year,
+                        home_order if have_lineups else [], away_order if have_lineups else [], row,
+                    )
                 )
                 hid, aid = home["team"]["id"], away["team"]["id"]
                 games.append(
@@ -156,6 +165,7 @@ def tomorrows_games():
                         "pitcher2": (away.get("probablePitcher") or {}).get("fullName", "TBD"),
                         "prediction": home["team"]["name"] if prob >= 0.5 else away["team"]["name"],
                         "confidence": int(round(100 * max(prob, 1 - prob))),
+                        "lineups": have_lineups,
                         "time": g.get("gameDate", ""),
                         "preview": f"https://www.mlb.com/news/gamepreview-{g['gamePk']}",
                     }

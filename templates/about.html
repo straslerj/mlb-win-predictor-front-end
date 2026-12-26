@@ -25,7 +25,7 @@
         table th:first-child,
         table td:first-child {
             width: 150px;
-            /* Set a fixed width that suits your design */
+            /* Fixed width for the label column */
         }
     </style>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha2/css/bootstrap.min.css">
@@ -61,10 +61,13 @@
         </ul>
         <p>Predictions are refreshed until first pitch (so posted lineups are used) and are locked once a game
             starts.</p>
-        <h2>Shortcomings</h2>
-        <p>Predicting the winner of a baseball game is hard. Even the best models are only right a bit more often
-            than they are wrong, and this one does not know about bullpens, weather, injuries beyond the lineup
-            card, or betting-market information. Expect accuracy in the mid-50s percent range, not much more.</p>
+        <h2>Purpose and Shortcomings</h2>
+        <p>This project exists to demonstrate an end-to-end machine learning system: collecting data on a schedule,
+            engineering point-in-time features, training and backtesting a model, serving it, and tracking its
+            results in public. It is not intended as a betting tool.</p>
+        <p>Predicting the winner of a baseball game is hard, and the model is only right a bit more often than
+            it is wrong. It does not know about bullpens, weather, injuries beyond what the lineup card reveals,
+            or betting-market information. Accuracy in the mid-50s percent range is the realistic expectation.</p>
         <style>
             .stats-table {
                 width: 100%;

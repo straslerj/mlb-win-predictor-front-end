@@ -168,6 +168,7 @@
         .section-sub { color: #6c757d; font-size: 14px; margin-bottom: 10px; text-align: center; }
         .box.tomorrow { height: auto; min-height: 145px; border-color: #007bff; }
         .box.tomorrow p { text-align: center; }
+        .lineup-note { color: #6c757d; font-size: 12px !important; }
         .season { width: 100%; max-width: 1100px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; padding: 0 15px; }
         .season > summary { font-size: 22px; padding: 12px 0; cursor: pointer; }
         .season .pct { color: #6c757d; font-size: 16px; margin-left: 10px; }
@@ -183,18 +184,7 @@
 
     <h2><a class=link href="/about"><em>Learn about this project &rarr;</em></a></h2>
 
-<div class="alert alert-warning project-banner" role="alert">
-    <strong>Disclaimer</strong>
-    <p class="mb-0">
-        This project demonstrates the end-to-end productionization of a machine learning model, from data
-        collection to a live front end. The model uses team strength (Elo), the starting pitchers' statistics
-        and the posted lineups. Predicting baseball games is hard: expect it to be right a little more
-        often than not, nowhere near enough to be used for betting. Please do not use these predictions to
-        gamble.
-    </p>
-</div>
-
-    <div class="predictions-info">
+<div class="predictions-info">
         <div class="predictions-group">
             <div class="predictions-number">{{ correct_percent }}%</div>
             <div class="predictions-label">Correct Predictions</div>
@@ -210,7 +200,7 @@
     </div>
 
     <div class="section-title">Tomorrow's Games</div>
-    <div class="section-sub">{{ tomorrow_label }} &middot; preliminary &mdash; lineups are not posted yet, so these use team strength and probable starters only</div>
+    <div class="section-sub">{{ tomorrow_label }}</div>
     <div class="boxes-container">
         {% for g in tomorrow %}
         <div class="box tomorrow">
@@ -222,6 +212,7 @@
             <p>{{ g.team1 }} (home) vs. {{ g.team2 }}</p>
             <p>{{ g.pitcher1 }} vs. {{ g.pitcher2 }}</p>
             <p><strong>Prediction: {{ g.prediction }}</strong> ({{ g.confidence }}%)</p>
+            <p class="lineup-note">{% if g.lineups %}&#10003; Lineups included in prediction{% else %}Lineups not yet included{% endif %}</p>
             <p><a href="{{ g.preview }}" target="_blank">Preview</a></p>
         </div>
         {% else %}
