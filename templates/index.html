@@ -171,6 +171,8 @@
         .lineup-note { color: #6c757d; font-size: 12px !important; }
         .season { width: 100%; max-width: 1100px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; padding: 0 15px; }
         .season > summary { font-size: 22px; padding: 12px 0; cursor: pointer; }
+        .model-badge { font-size: 12px; border: 1px solid #007bff; color: #007bff; border-radius: 10px; padding: 1px 8px; margin-left: 8px; vertical-align: middle; }
+        .model-badge.old { border-color: #6c757d; color: #6c757d; }
         .season .pct { color: #6c757d; font-size: 16px; margin-left: 10px; }
         .date-group { margin-bottom: 10px; }
         .date-group h4 { font-size: 16px; margin: 15px 10px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #eee; }
@@ -187,7 +189,7 @@
 <div class="predictions-info">
         <div class="predictions-group">
             <div class="predictions-number">{{ correct_percent }}%</div>
-            <div class="predictions-label">Correct Predictions</div>
+            <div class="predictions-label">Correct Predictions (All Seasons)</div>
         </div>
         <div class="predictions-group">
             <div class="predictions-number">{{ games_attempted }}</div>
@@ -221,6 +223,7 @@
     </div>
 
     <div class="section-title">Results</div>
+    <div class="section-sub">2023&ndash;2026 predictions came from the <a href="/about#original-model">original model</a> (starting pitcher statistics only).</div>
     <div class="filter-buttons">
         <button class="filter-button" data-color="green">Correct</button>
         <button class="filter-button" data-color="red">Incorrect</button>
@@ -231,6 +234,7 @@
     {% for season in seasons %}
     <details class="season" {% if loop.first %}open{% endif %}>
         <summary>{{ season.year }} Season
+            {% if season.original_model %}<span class="model-badge old">Original model</span>{% else %}<span class="model-badge">Current model</span>{% endif %}
             <span class="pct">{% if season.percent is not none %}{{ season.percent }}% correct ({{ season.correct }} of {{ season.resolved }}){% else %}no results yet{% endif %}</span>
         </summary>
         <div class="season-days" data-year="{{ season.year }}">

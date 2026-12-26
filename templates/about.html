@@ -75,7 +75,7 @@
                 margin-bottom: 20px;
             }
         </style>
-        <h2>Model Results</h2>
+        <h2>Current Model (2027 season onward)</h2>
         <table class="stats-table">
             <tr>
                 <th>Date Created</th>
@@ -90,21 +90,52 @@
                 <td>{{ features | join(", ") }}</td>
             </tr>
             <tr>
-                <th>Backtest Accuracy</th>
-                <td>{{ "%.1f"|format(meta.walk_forward_accuracy * 100) }}% (always picking the home team:
-                    {{ "%.1f"|format(meta.always_home_accuracy * 100) }}%)</td>
-            </tr>
-            <tr>
-                <th>Backtest Method</th>
-                <td>Walk-forward: trained on earlier games, tested on later ones</td>
-            </tr>
-            <tr>
                 <th>Training Set Size</th>
                 <td>{{ meta.training_set_size }}</td>
             </tr>
             <tr>
                 <th>Trained Through</th>
                 <td>{{ meta.trained_through }}</td>
+            </tr>
+        </table>
+
+        <h2 id="original-model">Original Model (2023&ndash;2026 seasons)</h2>
+        <p>Predictions shown for the 2023 through 2026 seasons came from the project's first model, which looked
+            only at the two starting pitchers. The details below describe its final version, retrained in May 2026.
+            Those seasons are kept exactly as they were made, as a record of how that approach performed.</p>
+        <table class="stats-table">
+            <tr>
+                <th>Model Type</th>
+                <td>Logistic regression, chosen from several candidates (SVM, nearest neighbors, gradient boosting,
+                    random forest, XGBoost) on a random 20% holdout</td>
+            </tr>
+            <tr>
+                <th>Inputs</th>
+                <td>Season-to-date statistics for each starting pitcher at game time, as away-minus-home
+                    differences: ERA, win percentage, wins, losses, innings pitched, K/9, BB/9, K%&minus;BB%, WHIP,
+                    BABIP and K/BB ratio</td>
+            </tr>
+            <tr>
+                <th>Not Included</th>
+                <td>Team strength, lineups, bullpens, park and rest</td>
+            </tr>
+            <tr>
+                <th>Training Set Size</th>
+                <td>2,953 games (739 held out)</td>
+            </tr>
+            <tr>
+                <th>Holdout Accuracy</th>
+                <td>54.3%</td>
+            </tr>
+            <tr>
+                <th>Live Accuracy</th>
+                <td>Roughly 52&ndash;55% per season, about what always picking the home team would score</td>
+            </tr>
+            <tr>
+                <th>Known Issue</th>
+                <td>The inputs were standardized during training but passed in unscaled when predictions were
+                    served, so live predictions were made on mis-scaled values. This was found while building the
+                    current model, which replaced it with a single code path for training and serving.</td>
             </tr>
         </table>
     </div>

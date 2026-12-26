@@ -70,6 +70,7 @@ def create_db_connection():
 _date_cache = {}  # game_id -> "YYYY-MM-DD" (fallback when the table has no game_date column yet)
 _tomorrow_cache = {"at": 0, "date": None, "games": []}
 HIDDEN_GAME_TYPES = ("S", "E")  # spring training, exhibitions
+ORIGINAL_MODEL_LAST_SEASON = 2026  # predictions up to here came from the original pitcher-only model
 
 
 def eastern_today():
@@ -234,6 +235,7 @@ def load_seasons():
     for year in sorted(seasons, reverse=True):
         s = seasons[year]
         s["year"] = year
+        s["original_model"] = int(year) <= ORIGINAL_MODEL_LAST_SEASON
         s["percent"] = int(round(100 * s["correct"] / s["resolved"])) if s["resolved"] else None
         s["dates"] = sorted(s["dates"].values(), key=lambda d: d["iso"], reverse=True)
         season_list.append(s)
