@@ -40,21 +40,31 @@
 
     <div class="container mt-4">
         <h1>About</h1>
-        <p>This project originated as a way to see if there was a difference in prediction power between old-school
-            baseball pitcher statistics and the newer, SABR-style metrics (the results of models using different
-            parameters can be seen below). I decided a logical extension of this would
-            be a front end where game predictions, and their accuracies, are displayed. </p>
+        <p>This project started as a way to see whether old-school pitcher statistics or newer, SABR-style
+            metrics were better at predicting baseball games. The first version only looked at the two starting
+            pitchers and was barely better than always picking the home team. This front end displays game
+            predictions, and their accuracy, from the current model.</p>
         <p>To learn more about this effort, please visit
             <a href="https://github.com/straslerj/mlb-win-predictor" target=" _blank">the GitHub repo for this
                 project</a> to view source code, an architecture diagram, and further explanations.
         </p>
+        <h2>How it works</h2>
+        <p>For every game, the model looks only at information available <em>before</em> first pitch:</p>
+        <ul>
+            <li><strong>Team strength</strong> &ndash; an Elo rating updated after every game.</li>
+            <li><strong>Starting pitchers</strong> &ndash; ERA, WHIP and K-BB%, pulled toward the league average
+                for pitchers with few innings pitched.</li>
+            <li><strong>Lineup strength</strong> &ndash; the on-base and slugging history of the nine hitters actually
+                in the posted lineup.</li>
+            <li><strong>Missing regulars</strong> &ndash; how the posted lineup compares with the team's usual
+                lineup, a stand-in for injuries and rest days.</li>
+        </ul>
+        <p>Predictions are refreshed until first pitch (so posted lineups are used) and are locked once a game
+            starts.</p>
         <h2>Shortcomings</h2>
-        <p>As it turns out, predicting the winner of a baseball game is hard. It's even harder if you only use half a
-            dozen or so statistics regarding the starting pitchers. As one could imagine, these statistics hardly paint
-            the whole picture of a baseball game -- I mean, it doesn't even take into account the batting of an opposing
-            team, not to mention the hundreds of other factors that go into a baseball game. I recognize these
-            shortcomings as well as the lackluster prediciton results. I have considered amending my data to have more
-            features but I would like to stick using statistics from <em>before</em> the game starts. </p>
+        <p>Predicting the winner of a baseball game is hard. Even the best models are only right a bit more often
+            than they are wrong, and this one does not know about bullpens, weather, injuries beyond the lineup
+            card, or betting-market information. Expect accuracy in the mid-50s percent range, not much more.</p>
         <style>
             .stats-table {
                 width: 100%;
@@ -64,112 +74,37 @@
         </style>
         <h2>Model Results</h2>
         <table class="stats-table">
-            <th colspan="2">All Stats Model</th>
-            </tr>
             <tr>
                 <th>Date Created</th>
-                <td>{{ date_created }}</td>
+                <td>{{ meta.date_created }}</td>
             </tr>
             <tr>
                 <th>Model Type</th>
-                <td>{{ model_type }}</td>
+                <td>{{ meta.model_type }}</td>
             </tr>
             <tr>
-                <th>Parameters Used</th>
-                <td>{{ parameters_used }}</td>
+                <th>Features</th>
+                <td>{{ features | join(", ") }}</td>
             </tr>
             <tr>
-                <th>Parameter Count</th>
-                <td>{{ parameter_count }}</td>
+                <th>Backtest Accuracy</th>
+                <td>{{ "%.1f"|format(meta.walk_forward_accuracy * 100) }}% (always picking the home team:
+                    {{ "%.1f"|format(meta.always_home_accuracy * 100) }}%)</td>
             </tr>
             <tr>
-                <th>Accuracy</th>
-                <td>{{ accuracy }}</td>
-            </tr>
-            <tr>
-                <th>Training Set Size</th>
-                <td>{{ training_set_size }}</td>
-            </tr>
-            <tr>
-                <th>Testing Set Size</th>
-                <td>{{ testing_set_size }}</td>
-            </tr>
-        </table>
-
-        <table class="stats-table">
-            <tr>
-                <th colspan="2">Old-School Stats Model</th>
-            </tr>
-            <tr>
-                <th>Date Created</th>
-                <td>{{ old_school_date_created }}</td>
-            </tr>
-            <tr>
-                <th>Model Type</th>
-                <td>{{ old_school_model_type }}</td>
-            </tr>
-            <tr>
-                <th>Parameters Used</th>
-                <td>{{ old_school_parameters_used }}</td>
-            </tr>
-            <tr>
-                <th>Parameter Count</th>
-                <td>{{ old_school_parameter_count }}</td>
-            </tr>
-            <tr>
-                <th>Accuracy</th>
-                <td>{{ old_school_accuracy }}</td>
+                <th>Backtest Method</th>
+                <td>Walk-forward: trained on earlier games, tested on later ones</td>
             </tr>
             <tr>
                 <th>Training Set Size</th>
-                <td>{{ old_school_training_set_size }}</td>
+                <td>{{ meta.training_set_size }}</td>
             </tr>
             <tr>
-                <th>Testing Set Size</th>
-                <td>{{ old_school_testing_set_size }}</td>
+                <th>Trained Through</th>
+                <td>{{ meta.trained_through }}</td>
             </tr>
         </table>
-
-
-        <table class="stats-table">
-            <tr>
-                <th colspan="2">Modern Stats Model</th>
-            </tr>
-            <tr>
-                <th>Date Created</th>
-                <td>{{ modern_date_created }}</td>
-            </tr>
-            <tr>
-                <th>Model Type</th>
-                <td>{{ modern_model_type }}</td>
-            </tr>
-            <tr>
-                <th>Parameters Used</th>
-                <td>{{ modern_parameters_used }}</td>
-            </tr>
-            <tr>
-                <th>Parameter Count</th>
-                <td>{{ modern_parameter_count }}</td>
-            </tr>
-            <tr>
-                <th>Accuracy</th>
-                <td>{{ modern_accuracy }}</td>
-            </tr>
-            <tr>
-                <th>Training Set Size</th>
-                <td>{{ modern_training_set_size }}</td>
-            </tr>
-            <tr>
-                <th>Testing Set Size</th>
-                <td>{{ modern_testing_set_size }}</td>
-            </tr>
-        </table>
-
-
     </div>
-
-
-
 
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha2/js/bootstrap.bundle.min.js"></script>
 </body>

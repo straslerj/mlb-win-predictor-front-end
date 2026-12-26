@@ -1,0 +1,19 @@
+{% for day in season.dates %}
+<div class="date-group">
+    <h4>{{ day.label }}<span class="day-record">{% if day.resolved %}{{ day.correct }}&ndash;{{ day.resolved - day.correct }}{% else %}awaiting results{% endif %}</span></h4>
+    <div class="boxes-container">
+        {% for game in day.games %}
+        <div class="box {% if game.actual_winner == 'TBD' %}silver{% elif game.correct %}green{% else %}red{% endif %}">
+            <h3>
+                <img src="{{ game.team1_logo }}" alt="Home logo" class="team-logo">
+                vs.
+                <img src="{{ game.team2_logo }}" alt="Away logo" class="team-logo">
+            </h3>
+            <p>Prediction: {{ game.prediction }}</p>
+            <p>Actual Winner: {{ game.actual_winner }}</p>
+            <p><a href="{{ game.box }}" target="_blank">{% if game.actual_winner == 'TBD' %}Preview{% else %}Box Score{% endif %}</a></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}

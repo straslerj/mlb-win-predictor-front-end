@@ -163,6 +163,18 @@
     font-size: 18px;
     margin-bottom: 8px;
 }
+
+        .section-title { font-size: 28px; font-weight: 300; margin: 30px 0 5px 0; text-align: center; }
+        .section-sub { color: #6c757d; font-size: 14px; margin-bottom: 10px; text-align: center; }
+        .box.tomorrow { height: auto; min-height: 145px; border-color: #007bff; }
+        .box.tomorrow p { text-align: center; }
+        .season { width: 100%; max-width: 1100px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; padding: 0 15px; }
+        .season > summary { font-size: 22px; padding: 12px 0; cursor: pointer; }
+        .season .pct { color: #6c757d; font-size: 16px; margin-left: 10px; }
+        .date-group { margin-bottom: 10px; }
+        .date-group h4 { font-size: 16px; margin: 15px 10px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #eee; }
+        .date-group h4 .day-record { color: #6c757d; font-weight: normal; font-size: 14px; margin-left: 8px; }
+        .box { height: auto; min-height: 145px; }
     </style>
 </head>
 
@@ -173,26 +185,12 @@
 
 <div class="alert alert-warning project-banner" role="alert">
     <strong>Disclaimer</strong>
-    <p>This project was designed to:</p>
-
-    <ol>
-        <li>Demonstrate the end-to-end productionization of a machine learning model.</li>
-        <li>Compare the predictive power of traditional ("old school") versus modern baseball pitching statistics.</li>
-    </ol>
-
     <p class="mb-0">
-        The objective was <b>not</b> to maximize predictive accuracy through
-        extensive feature engineering, external datasets, or hyperparameter optimization.
-        Instead, the models intentionally rely only on pitching statistics so the
-        relative predictive value of the two approaches can be evaluated within a
-        consistent modeling framework.
-        <br><br>
-        As the project has continued to run over multiple MLB seasons, the overall
-        prediction accuracy has gradually converged toward approximately 50%.
-        This suggests that, using pitching statistics alone, there is little predictive
-        signal to consistently outperform chance over the long term. While improving
-        accuracy was never the primary objective, this result is itself an interesting
-        finding.
+        This project demonstrates the end-to-end productionization of a machine learning model, from data
+        collection to a live front end. The model uses team strength (Elo), the starting pitchers' statistics
+        and the posted lineups. Predicting baseball games is hard: expect it to be right a little more
+        often than not, nowhere near enough to be used for betting. Please do not use these predictions to
+        gamble.
     </p>
 </div>
 
@@ -211,6 +209,27 @@
         </div>
     </div>
 
+    <div class="section-title">Tomorrow's Games</div>
+    <div class="section-sub">{{ tomorrow_label }} &middot; preliminary &mdash; lineups are not posted yet, so these use team strength and probable starters only</div>
+    <div class="boxes-container">
+        {% for g in tomorrow %}
+        <div class="box tomorrow">
+            <h3>
+                <img src="{{ g.team1_logo }}" alt="Home logo" class="team-logo">
+                vs.
+                <img src="{{ g.team2_logo }}" alt="Away logo" class="team-logo">
+            </h3>
+            <p>{{ g.team1 }} (home) vs. {{ g.team2 }}</p>
+            <p>{{ g.pitcher1 }} vs. {{ g.pitcher2 }}</p>
+            <p><strong>Prediction: {{ g.prediction }}</strong> ({{ g.confidence }}%)</p>
+            <p><a href="{{ g.preview }}" target="_blank">Preview</a></p>
+        </div>
+        {% else %}
+        <p>No games scheduled for tomorrow.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section-title">Results</div>
     <div class="filter-buttons">
         <button class="filter-button" data-color="green">Correct</button>
         <button class="filter-button" data-color="red">Incorrect</button>
@@ -218,67 +237,53 @@
         <button class="filter-button" data-color="all">All</button>
     </div>
 
-    <div class="boxes-container">
-        {% for game in games %}
-        {% if game.actual_winner == 'TBD' %}
-        <div class="box silver">
-            <h3>
-                <img src="{{ game.team1_logo }}" alt="Team A Logo" class="team-logo">
-                vs.
-                <img src="{{ game.team2_logo }}" alt="Team B Logo" class="team-logo">
-            </h3>
-            <p>Prediction: {{ game.prediction }}</p>
-            <p>Actual Winner: {{ game.actual_winner }}</p>
-            <p><a href={{ game.box }} target="_blank">Preview</a></p>
+    {% for season in seasons %}
+    <details class="season" {% if loop.first %}open{% endif %}>
+        <summary>{{ season.year }} Season
+            <span class="pct">{% if season.percent is not none %}{{ season.percent }}% correct ({{ season.correct }} of {{ season.resolved }}){% else %}no results yet{% endif %}</span>
+        </summary>
+        <div class="season-days" data-year="{{ season.year }}">
+        {% if loop.first %}{% include "_season_days.html" %}{% else %}<p class="section-sub">Loading&hellip;</p>{% endif %}
         </div>
-        {% else %}
-        <div class="box {% if game.prediction == game.actual_winner %}green{% else %}red{% endif %}">
-            <h3>
-                <img src="{{ game.team1_logo }}" alt="Team A Logo" class="team-logo">
-                vs.
-                <img src="{{ game.team2_logo }}" alt="Team B Logo" class="team-logo">
-            </h3>
-            <p>Prediction: {{ game.prediction }}</p>
-            <p>Actual Winner: {{ game.actual_winner }}</p>
-            <p><a href={{ game.box }} target="_blank">Box Score</a></p>
-        </div>
-        {% endif %}
-        {% endfor %}
-    </div>
+    </details>
+    {% endfor %}
 
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Get all filter buttons
-        const filterButtons = document.querySelectorAll('.filter-button');
+        let currentColor = 'all';
 
-        // Get all boxes
-        const boxes = document.querySelectorAll('.box');
+        function applyFilter(root) {
+            root.querySelectorAll('.box').forEach(function (box) {
+                box.style.display = (currentColor === 'all' || box.classList.contains(currentColor)) ? 'flex' : 'none';
+            });
+            root.querySelectorAll('.date-group').forEach(function (g) {
+                const any = Array.from(g.querySelectorAll('.box')).some(b => b.style.display !== 'none');
+                g.style.display = any ? '' : 'none';
+            });
+        }
 
-        // Add click event listeners to each filter button
-        filterButtons.forEach(function (button) {
+        document.querySelectorAll('.filter-button').forEach(function (button) {
             button.addEventListener('click', function () {
-                // Get the color to filter by
-                const color = this.getAttribute('data-color');
+                currentColor = this.getAttribute('data-color');
+                applyFilter(document.querySelector('body'));
+            });
+        });
 
-                // Show/hide boxes based on the selected color
-                boxes.forEach(function (box) {
-                    if (color === 'all' || box.classList.contains(color)) {
-                        box.style.display = 'flex';
-                    } else {
-                        box.style.display = 'none';
-                    }
-                });
+        // past seasons are fetched the first time they are opened
+        document.querySelectorAll('details.season').forEach(function (d) {
+            const holder = d.querySelector('.season-days');
+            d.addEventListener('toggle', function () {
+                if (!d.open || holder.dataset.loaded || holder.querySelector('.date-group')) return;
+                holder.dataset.loaded = '1';
+                fetch('/season/' + holder.dataset.year)
+                    .then(r => r.text())
+                    .then(html => { holder.innerHTML = html; applyFilter(holder); })
+                    .catch(() => { holder.innerHTML = '<p class="section-sub">Could not load this season.</p>'; holder.dataset.loaded = ''; });
             });
         });
     });
 </script>
-
-
-</body>
-
-</html>
-
 
 </body>
 
